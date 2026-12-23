@@ -1,8 +1,8 @@
 # Murabaha portfolio allocation: replication package
 
-Data and code for the paper **"Quadratic Programming for Murabaha Portfolio Risk Management: A Strategic Asset Allocation Framework"** by Abdelwadoud El Khalfi, Asmaa Faris, Asmae Daaou, Mohamed El Gharb, Mostafa El Hachloufi and Soukaina Hlal (Hassan II University, Casablanca). The manuscript is under revision at *Statistics, Optimization & Information Computing* (SOIC).
+Data and code for the paper **"Quadratic Programming for Murabaha Portfolio Risk Management: A Strategic Asset Allocation Framework"** by Abdelwadoud El Khalfi, Asmaa Faris, Asmae Daaou, Mohamed El Gharb, Mostafa El Hachloufi and Soukaina Hlal (Hassan II University, Casablanca).
 
-The package rebuilds every number, table and figure in the paper from the raw data with one command.
+The package rebuilds the result tables, the data figures and the model results quoted in the paper from the raw data with one command.
 
 A one-page summary of the study is at https://kh-abdo.github.io/murabaha-portfolio-replication/ (source: `docs/index.html`).
 
@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-The run takes about four minutes on a laptop, mostly for the bootstrap. It overwrites `data/data_corrected.xlsx`, `outputs/`, `figures/` and `tables/`. The committed copies of these files are the ones used in the paper, so `git status` after a run shows any difference. A clean rerun reproduces `outputs/`, `tables/` and the PNG figures byte for byte. Only the `.xlsx` and PDF files show as modified, because they embed a creation timestamp.
+The run takes two to four minutes on a laptop, mostly for the bootstrap. It overwrites `data/data_corrected.xlsx`, `outputs/`, `figures/` and `tables/`. The committed copies of these files are the ones used in the paper, so `git status` after a run shows any difference. A clean rerun reproduces `outputs/`, `tables/` and the PNG figures byte for byte. Only the `.xlsx` and PDF files show as modified, because they embed a creation timestamp.
 
 ## What is in the package
 
@@ -29,7 +29,7 @@ The run takes about four minutes on a laptop, mostly for the bootstrap. It overw
 | `code/` | The analysis scripts (below). |
 | `outputs/` | Result files (JSON and plain-text reports). |
 | `figures/` | Figures as vector PDF and 300 dpi PNG. |
-| `tables/` | LaTeX tables and `results_macros.tex`; the manuscript inputs these, so no reported number is typed by hand. |
+| `tables/` | LaTeX tables and `results_macros.tex`; the manuscript inputs these. |
 
 ## Pipeline
 
@@ -40,10 +40,11 @@ The run takes about four minutes on a laptop, mostly for the bootstrap. It overw
 | 1 | `build_corrected_data.py` | `data/data_corrected.xlsx` from `data/raw/data.xlsx` |
 | 2 | `pipeline.py --merge-raw --drop-first-zero --tag d6_baseline` | Baseline: three segments (equipment includes raw materials), 77 monthly changes |
 | 3 | `pipeline.py --drop-first-zero --tag d6_separate` | Four-segment variant (raw materials separate), Appendix B |
-| 4 | `robustness.py` | Sensitivity grids, bootstrap and out-of-sample tests (`outputs/ap4_d6_*`) |
-| 5 | `ap4_tables.py` | Markdown view of the robustness results |
-| 6 | `make_figures.py` | `figures/` |
-| 7 | `make_tex_tables.py` | `tables/` |
+| 4 | `robustness.py` | Sensitivity grids, bootstrap, and out-of-sample tests with drawdown (`outputs/ap4_d6_*`) |
+| 5 | `extra_analyses.py` | Raw materials excluded, stationarity tests (ADF, KPSS) and stress scenarios (`outputs/ap8_*`) |
+| 6 | `ap4_tables.py` | Markdown view of the robustness results |
+| 7 | `make_figures.py` | `figures/` |
+| 8 | `make_tex_tables.py` | `tables/` |
 
 ## Data corrections
 
@@ -51,7 +52,7 @@ The raw workbook was checked cell by cell against the Bank Al-Maghrib reports. `
 
 - **October 2020, real estate:** the cell had copied the total.
 - **December 2022, equipment:** the cell had copied the automobile value.
-- **November 2019 and May 2020:** no report was available. Values are reconstructed from the next report's published monthly variation, with bounds in sheet `estimate_bounds`.
+- **November 2019 and May 2020:** values are reconstructed from the next report's published monthly variation, with bounds in sheet `estimate_bounds`.
 - **September 2024:** Bank Al-Maghrib reclassified raw-materials financing out of equipment. The baseline adds the two back together so the series is consistent over the whole sample.
 
 ## How to read the results

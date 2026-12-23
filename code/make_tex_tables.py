@@ -1,9 +1,9 @@
 """AP7: write every number the revised manuscript reports as LaTeX, straight from the result files.
 
-The manuscript \\input{}s these files and uses the macros in results_macros.tex, so no reported number is
-typed by hand. Re-run after any change to the analysis.
+The manuscript \\input{}s these files and uses the macros in results_macros.tex for the model results it quotes.
+Re-run after any change to the analysis.
 
-Reads: data/data_corrected.xlsx, outputs/{d6_baseline,d6_separate,ap4_d6}_results.json
+Reads: data/data_corrected.xlsx, outputs/{d6_baseline,d6_separate,ap4_d6,ap8}_results.json
 Writes: tables/*.tex
 
 Usage (from this folder):  python -P make_tex_tables.py
@@ -21,7 +21,7 @@ import robustness as RB  # noqa: E402
 WS = Path(__file__).resolve().parents[1]
 OUT = WS / "tables"
 J = lambda tag: json.loads((WS / "outputs" / f"{tag}_results.json").read_text(encoding="utf-8"))
-BASE, SEP, AP4 = J("d6_baseline"), J("d6_separate"), J("ap4_d6")
+BASE, SEP, AP4, AP8 = J("d6_baseline"), J("d6_separate"), J("ap4_d6"), J("ap8")
 A = RB.ASSETS
 SHORT = {"Immobilière": "Real estate", "Automobile": "Automobile", "Equipement": "Equipment + raw mat."}
 p2 = lambda x: f"{x * 100:.2f}"
@@ -67,6 +67,7 @@ def main():
     lv = m[A].replace(0, np.nan)
     lr = np.log(lv / lv.shift(1)) * 100
     sh = m[A].div(m[A].sum(1), axis=0) * 100
+    auto_year = lr[A[1]].groupby(raw["Date"].astype(str).str[:4].values).sum() / 100   # log growth over each calendar year
     rows = []
     for i, (d, r) in enumerate(raw.iterrows()):
         date = r["Date"]
@@ -131,24 +132,31 @@ def main():
     oo = AP4["out_of_sample"]
     names = {"max-Sharpe": "Max-ratio (baseline)", "max-Sharpe LW+BS": "Max-ratio, shrinkage", "minimum variance":
              "Minimum variance", "risk parity (bounded)": "Risk parity", "equal weight": "Equal weight",
-             "actual book": "Observed sector mix"}
+             "actual book": "Observed sector mix$^{c}$", "real estate only": "Real estate only$^{r}$"}
     for scheme in ["expanding", "rolling"]:
         rows = []
         for s, r in oo["results"][scheme].items():
             c0, w = r["clipped_0bp"], r["avg_weights"]
             rows.append([names[s], " / ".join(p1(w[a]) for a in A), p2(c0["return"]), p2(c0["volatility"]),
                          f"{c0['sharpe']:.2f}", f"{r['unclipped_0bp']['sharpe']:.2f}", f"{r['annual_turnover_clipped']:.3f}",
-                         f"{r['clipped_50bp']['sharpe']:.2f}"])
-        write(f"tab_oos_{scheme}.tex", tabular("llcccccc", "\\textbf{Strategy} & Avg.\\ weights (\\%) & Growth & Vol. & "
-              "Ratio & Ratio$^{u}$ & Turnover & Ratio$_{50}$", rows,
+                         f"{r['clipped_50bp']['sharpe']:.2f}",
+                         p2(abs(r["max_drawdown_clipped"]))])
+        write(f"tab_oos_{scheme}.tex", tabular("llccccccc", "\\textbf{Strategy} & Avg.\\ weights (\\%) & Growth & Vol. & "
+              "Ratio & Ratio$^{u}$ & Turnover & Ratio$_{50}$ & Max DD", rows,
               f"{scheme.capitalize()} estimation window ({'from the first 36 returns' if scheme == 'expanding' else '36 months'}), "
               f"monthly re-optimization, evaluation {oo['first_month'][:7]} to {oo['last_month'][:7]} ({oo['n_months']} months). "
               "Growth and volatility: annualized realized balance growth of the allocation (\\%), using clipped segment "
-              "growth; Ratio$^{u}$ uses unclipped growth. Turnover: average annual one-way turnover after drift. "
-              "Ratio$_{50}$: ratio net of a 50\\,bp cost per unit of turnover. All ratios use $R_f = 4.5\\%$."))
+              "growth; Ratio$^{u}$ uses unclipped growth. Turnover: average annual sum of absolute weight changes after "
+              "drift; it is close to zero for the observed mix by construction, because its weights are the drifted "
+              "weights. Ratio$_{50}$: ratio net of a 50\\,bp cost per unit of turnover. Max DD: maximum drawdown (\\%) of the "
+              "index built from realized monthly balance growth; it is the same with unclipped growth. "
+              "$^{r}$Breaks the 70\\% ceiling and the 2\\% floors. $^{c}$Breaks the 70\\% ceiling. All ratios use $R_f = 4.5\\%$."))
+        assert all(abs(r["max_drawdown_clipped"] - r["max_drawdown_unclipped"]) < 5e-5 for r in oo["results"][scheme].values())
 
     # ---- appendix grids -----------------------------------------------------------
-    rows = [wrow(k.replace("%", "\\%"), d, [p2(d["rf"])]) for k, d in AP4["rf_grid"].items()]
+    rl = {"0%": "0\\%", "2% (v2 floor)": "2\\%", "3%": "3\\%", "4.5% (v2 ceiling, baseline)": "4.5\\% (baseline)",
+          "PSIA 24m median, unclipped": "Deposit growth, 24-month median", "PSIA 24m mean, unclipped": "Deposit growth, 24-month mean"}
+    rows = [wrow(rl[k], d, [p2(d["rf"])]) for k, d in AP4["rf_grid"].items()]
     write("tab_rf.tex", tabular("lccccccc", "\\textbf{$R_f$ setting} " + WHEAD + " & $R_f$ (\\%)", rows))
     seen, rows = set(), []
     for d in AP4["cap_floor_grid"]:
@@ -163,16 +171,17 @@ def main():
           [wrow({"main": "BAM monthly variation (baseline)", "low": "Lower end of rounding interval",
                  "high": "Upper end of rounding interval", "log_linear_interpolation": "Log-linear interpolation"}[k], d)
            for k, d in AP4["gap_variants"].items()]))
-    lbl = {"v2 first-row zero kept (78 rows)": "Original code convention (78 rows)", "simple instead of log returns":
+    lbl = {"v2 first-row zero kept (78 rows)": "First-version convention (78 rows)", "simple instead of log returns":
            "Simple instead of log growth", "Ledoit-Wolf covariance": "Ledoit--Wolf covariance", "Bayes-Stein mean":
            "Bayes--Stein mean", "Bayes-Stein mean + Ledoit-Wolf cov": "Bayes--Stein mean + Ledoit--Wolf cov."}
     write("tab_estimation.tex", tabular("lcccccc", "\\textbf{Estimator} " + WHEAD,
           [wrow("Baseline", AP4["baseline"])] + [wrow(lbl[k], d) for k, d in AP4["estimation_variants"].items()]))
     bl = {"max-Sharpe (baseline)": "Max-ratio (baseline)", "minimum variance": "Minimum variance", "equal weight":
-          "Equal weight", "risk parity (ERC, bounded)": "Risk parity (ERC)", "actual book Dec 2025": "Observed mix, Dec 2025",
-          "actual book average": "Observed mix, sample average"}
+          "Equal weight", "risk parity (ERC, bounded)": "Risk parity (ERC)", "actual book Dec 2025": "Observed mix, Dec 2025$^{c}$",
+          "actual book average": "Observed mix, sample average$^{c}$", "real estate only": "Real estate only$^{r}$"}
     write("tab_bench_insample.tex", tabular("lcccccc", "\\textbf{Portfolio} " + WHEAD,
-          [wrow(bl[k], d) for k, d in AP4["benchmarks_in_sample"].items() if k in bl]))
+          [wrow(bl[k], d) for k, d in AP4["benchmarks_in_sample"].items() if k in bl],
+          "$^{r}$Breaks the 70\\% ceiling and the 2\\% floors; shown for reference only. $^{c}$Breaks the 70\\% ceiling."))
     tv = AP4["time_variation"]
     write("tab_rollcorr.tex", tabular("lccccc", "\\textbf{Pair} & Min & Median & Max & Dec 2025 & Full sample",
           [[k.replace("Immobilière", "RE").replace("Automobile", "Auto").replace("Equipement", "Equip+Raw"),
@@ -182,8 +191,8 @@ def main():
           [wrow(k.replace("..", "--"), d) for k, d in tv["split_sample"].items()]))
     so = SEP["optimal"]
     A4 = ["Immobilière", "Automobile", "Equipement", "Matieres Premieres"]
-    write("tab_fourasset.tex", tabular("lccc", "& \\textbf{Three segments (baseline)} & \\textbf{Four segments} & ",
-          [[x, y, z, ""] for x, y, z in [
+    write("tab_fourasset.tex", tabular("lcc", "& \\textbf{Three segments (baseline)} & \\textbf{Four segments}",
+          [[x, y, z] for x, y, z in [
               ("Real estate", p2(opt["weights"][A[0]]), p2(so["weights"][A4[0]])),
               ("Automobile", p2(opt["weights"][A[1]]), p2(so["weights"][A4[1]])),
               ("Equipment", p2(opt["weights"][A[2]]) + " (incl. raw mat.)", p2(so["weights"][A4[2]])),
@@ -192,6 +201,36 @@ def main():
               ("Ratio", f"{opt['sharpe']:.3f}", f"{so['sharpe']:.3f}"),
               ("Condition number of $\\Sigma$", f"{BASE['covariance_diagnostics']['condition_number']:.1f}",
                f"{SEP['covariance_diagnostics']['condition_number']:.1f}")]]))
+
+    # ---- raw materials excluded, stationarity, stress tests (ap8) ---------------
+    rx = AP8["raw_materials_excluded"]
+    write("tab_rawexcl.tex", tabular("lccccccc", "\\textbf{Equipment series} " + WHEAD.replace("Equip+Raw", "Equip.") + " & Obs.",
+          [wrow("Including raw materials (baseline)", AP8["baseline"], ["77"]), wrow("Excluding raw materials", rx, [str(rx["n_obs"])])],
+          "Second row: equipment as reported, without the raw-materials line. September 2024 is left out of all three series, "
+          "because the reclassification break falls in that month. Before September 2024 the reported equipment line still "
+          "contained raw materials."))
+    rows = []
+    for a in A:
+        for lab_, key in [("clipped", "clipped"), ("unclipped", "unclipped")]:
+            t = AP8["stationarity"][key][a]
+            pk = "$\\leq 0.01$" if t["kpss_p"] <= 0.01 else f3(t["kpss_p"])
+            ur, st = t["adf_rejects_unit_root_5pct"], not t["kpss_rejects_stationarity_5pct"]
+            verdict = "stationary" if ur and st else "non-stationary" if not ur and not st else "tests conflict"
+            rows.append([f"{SHORT[a]}, {lab_}", f"{t['adf_stat']:.2f}", f3(t["adf_p"]), str(t["adf_lags"]), f3(t["kpss_stat"]), pk,
+                         str(t["kpss_lags"]), verdict])
+    write("tab_stationarity.tex", tabular("lccccccl", "\\textbf{Monthly log growth} & ADF & $p$ & Lags & KPSS & $p$ & Lags & "
+          "Reading at 5\\%", rows, "Both tests include a constant. ADF: null hypothesis of a unit root, lags chosen by AIC. KPSS: "
+          "null hypothesis of level stationarity, automatic bandwidth; its $p$-values are tabulated between 0.01 and 0.10. "
+          "77 monthly observations."))
+    sl = {"baseline": "Baseline", "equipment growth -25%": "Equipment growth $-25\\%$", "equipment growth -50%":
+          "Equipment growth $-50\\%$", "real-estate growth -25%": "Real-estate growth $-25\\%$", "all volatilities x1.5":
+          "All volatilities $\\times 1.5$", "all correlations 0.8": "All correlations $= 0.8$"}
+    bn = {"Immobilière@cap": "RE cap", "Automobile@floor": "Auto floor"}
+    st = AP8["stress"]
+    write("tab_stress.tex", tabular("lccccccll", "\\textbf{Scenario} " + WHEAD + " & Binding & Ratio$_{b}$",
+          [wrow(sl[k], st[k], [", ".join(bn[b] for b in st[k]["binding"]) or "none", f"{st[k]['ratio_baseline_weights']:.2f}"]) for k in sl],
+          "Weights, growth and volatility in \\%. Each row changes only the stated input and re-optimizes. The growth "
+          "scenarios scale the expected growth of the segment. Ratio$_{b}$: ratio of the unchanged baseline weights under the scenario."))
 
     # ---- in-text macros ---------------------------------------------------------
     clip, oe = AP4["clip_grid"], oo["results"]["expanding"]
@@ -223,7 +262,6 @@ def main():
         "OOSRatioEW": f"{oe['equal weight']['clipped_0bp']['sharpe']:.2f}",
         "OOSRatioBook": f"{oe['actual book']['clipped_0bp']['sharpe']:.2f}",
         "OOSTurnMR": f"{oe['max-Sharpe']['annual_turnover_clipped']*100:.0f}",
-        "OOSTurnBook": f"{oe['actual book']['annual_turnover_clipped']*100:.1f}",
         "ShareREDec": p1(m[A[0]].iloc[-1] / m[A].iloc[-1].sum()),
         "ShareREstart": p1(m[A[0]].iloc[0] / m[A].iloc[0].sum()),
         "SplitMuEqA": p1(sp[k1]["mu"][A[2]]), "SplitMuEqB": p1(sp[k2]["mu"][A[2]]),
@@ -232,7 +270,57 @@ def main():
         "TotalStart": f"{m['Totale'].iloc[0]/1e6:.1f}", "TotalEnd": f"{m['Totale'].iloc[-1]/1e6:.1f}",
         "MCBest": f"{AP4['qp_frontier']['mc_cloud_best_sharpe']:.4f}", "QPBest": f"{AP4['qp_frontier']['tangency_from_optimiser']:.4f}",
         "MCWithin": p1(AP4["qp_frontier"]["mc_share_within_10bp_of_frontier"]),
+        "MCAbove": f"{AP4['qp_frontier']['mc_points_above_minvar_return']:,}",
+        "AutoGrA": p1(auto_year["2022"]), "AutoGrB": p1(auto_year["2025"]),
+        "MCOutside": p1(1 - AP4["qp_frontier"]["mc_share_within_10bp_of_frontier"]),
     }
+    og, BASE_N = oo["results"]["rolling"], len(lr) - 1
+    pct = lambda r: r["clipped_0bp"]
+    short = {"MR": "max-Sharpe", "SH": "max-Sharpe LW+BS", "MV": "minimum variance", "RP": "risk parity (bounded)",
+             "EW": "equal weight", "RO": "real estate only", "Book": "actual book"}
+    for k, s_ in short.items():
+        mac[f"OOSRatio{k}"] = f"{pct(oe[s_])['sharpe']:.2f}"
+        mac[f"OOSRatio{k}Roll"] = f"{pct(og[s_])['sharpe']:.2f}"
+        mac[f"OOSGrowth{k}"] = p1(pct(oe[s_])["return"])
+        mac[f"OOSGrowth{k}Roll"] = p1(pct(og[s_])["return"])
+    allr = [r for sc in oo["results"].values() for r in sc.values()]
+    assert all(r[f"months_negative_{x}"] == 0 for r in allr for x in ["clipped", "unclipped"])
+    mix, seg, full = oo["observed_mix_change"], oo["segment_drawdown_evaluation"], oo["segment_drawdown_full_sample_unclipped"]
+    gap = m[A[0]].iloc[-1] / m[A].iloc[-1].sum() - opt["weights"][A[0]]
+    base_w = np.array([AP4["baseline"]["weights"][a] for a in A])
+    vh, ib = tv["volatility_by_half"], AP4["benchmarks_in_sample"]
+    big = lr[A[2]][lr[A[2]].abs() >= 50]
+    rawsep = np.log(raw["Equipement"] / raw["Equipement"].shift(1)).min()
+    mac |= {
+        "OOSTurnMRRoll": f"{og['max-Sharpe']['annual_turnover_clipped']*100:.0f}",
+        "OOSCostMax": f"{max(pct(r)['sharpe'] - r['clipped_50bp']['sharpe'] for r in (oe['max-Sharpe'], og['max-Sharpe'])):.2f}",
+        "MaxDD": p2(max(abs(r[f"max_drawdown_{x}"]) for r in allr for x in ["clipped", "unclipped"])),
+        "MinMonthMR": p2(min(x["max-Sharpe"]["min_month_clipped"] for x in (oe, og))),
+        "MinMonthAll": p2(min(r[f"min_month_{x}"] for r in allr for x in ["clipped", "unclipped"])),
+        "DDAuto": p2(abs(seg["unclipped"][A[1]])), "DDFullRE": p2(abs(full[A[0]])), "DDFullEq": p2(abs(full[A[2]])),
+        "MixStart": p1(mix["re_share_start"]), "MixEnd": p1(mix["re_share_end"]),
+        "MixChange": p1(abs(mix["re_share_change_per_year"])), "MixGap": p1(gap),
+        "MixYears": f"{gap / abs(mix['re_share_change_per_year']):.1f}",
+        "ClipFiveRE": p1(clip["±5%"]["weights"][A[0]]), "ClipFiveEq": p1(clip["±5%"]["weights"][A[2]]),
+        "GapMax": f"{max(abs(np.array([d['weights'][a] for a in A]) - base_w).max() for d in AP4['gap_variants'].values())*100:.1f}",
+        "VolREA": p2(vh["first_half"][A[0]]), "VolREB": p2(vh["second_half"][A[0]]),
+        "SplitMuREA": p1(sp[k1]["mu"][A[0]]), "SplitMuREB": p1(sp[k2]["mu"][A[0]]),
+        "SplitMuAutoA": p1(sp[k1]["mu"][A[1]]), "SplitMuAutoB": p1(sp[k2]["mu"][A[1]]),
+        "EqStart": f"{m[A[2]].iloc[0]/1e3:.0f}", "EqBigLo": f"{big.min():.0f}", "EqBigHi": f"{big.max():.0f}",
+        "RawBreakLog": f"{abs(rawsep)*100:.1f}", "RawBreakPct": f"{(1 - np.exp(rawsep))*100:.1f}",
+        "RawZeros": str(BASE_N - rx["n_after_reclassification"]), "RawObs": str(rx["n_after_reclassification"]),
+        "RawXRE": p2(rx["weights"][A[0]]), "RawXAuto": p2(rx["weights"][A[1]]), "RawXEq": p2(rx["weights"][A[2]]),
+        "RawXRatio": f"{rx['sharpe']:.2f}", "RawXObs": str(rx["n_obs"]),
+        "AdfPRE": f3(AP8["stationarity"]["clipped"][A[0]]["adf_p"]), "AdfPAuto": f3(AP8["stationarity"]["clipped"][A[1]]["adf_p"]),
+        "AdfPEq": f3(AP8["stationarity"]["clipped"][A[2]]["adf_p"]), "KpssPAuto": f3(AP8["stationarity"]["clipped"][A[1]]["kpss_p"]),
+        "InROGrowth": p2(ib["real estate only"]["return"]), "InROVol": p2(ib["real estate only"]["volatility"]),
+        "InRORatio": f"{ib['real estate only']['sharpe']:.2f}",
+    }
+    for k, s_ in {"EqA": "equipment growth -25%", "EqB": "equipment growth -50%", "Vol": "all volatilities x1.5",
+                  "Corr": "all correlations 0.8", "RE": "real-estate growth -25%"}.items():
+        for j, a in enumerate(A):
+            mac[f"St{k}W{['RE', 'Auto', 'Eq'][j]}"] = p1(st[s_]["weights"][a])
+        mac[f"St{k}Ratio"] = f"{st[s_]['sharpe']:.2f}"
     write("results_macros.tex", "% Generated by code/make_tex_tables.py from outputs/*.json. Do not edit.\n"
           + "\n".join(f"\\newcommand{{\\res{k}}}{{{v}}}" for k, v in mac.items()) + "\n")
     print(f"wrote {len(list(OUT.glob('*.tex')))} files; macros: {len(mac)}")

@@ -68,7 +68,7 @@ def main():
     ax.axvline(pd.Timestamp("2024-09-01"), color=MUTED, lw=0.8, ls="--")
     ax.text(pd.Timestamp("2024-08-01"), ax.get_ylim()[0] * 1.15, "Raw materials reported\nseparately from Sep 2024",
             ha="right", va="bottom", fontsize=7, color=INK2)
-    ax.plot([], [], ls="none", marker="o", ms=5, mfc="white", mec=INK2, label="Estimated month (Nov 2019, May 2020)")
+    ax.plot([], [], ls="none", marker="o", ms=5, mfc="white", mec=INK2, label="Reconstructed month (Nov 2019, May 2020)")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=7.5)
     save(fig, "historical_evolution")
 
@@ -114,8 +114,8 @@ def main():
         ax.annotate(LABEL[a], (sig[a] * 100, mu[a] * 100), xytext=(6, -3), textcoords="offset points", fontsize=7.5)
     marks = {"max-Sharpe (baseline)": ("*", 150), "minimum variance": ("s", 40), "equal weight": ("^", 45),
              "risk parity (ERC, bounded)": ("D", 35), "actual book Dec 2025": ("P", 55)}
-    names = {"max-Sharpe (baseline)": "Max-Sharpe", "minimum variance": "Min. variance", "equal weight": "Equal weight",
-             "risk parity (ERC, bounded)": "Risk parity", "actual book Dec 2025": "Actual mix, Dec 2025"}
+    names = {"max-Sharpe (baseline)": "Max-ratio", "minimum variance": "Min. variance", "equal weight": "Equal weight",
+             "risk parity (ERC, bounded)": "Risk parity", "actual book Dec 2025": "Observed mix, Dec 2025"}
     for k, (mk, sz) in marks.items():
         d = AP4["benchmarks_in_sample"][k]
         ax.scatter(d["volatility"] * 100, d["return"] * 100, marker=mk, s=sz, color=INK, zorder=4, label=names[k])
@@ -145,7 +145,7 @@ def main():
     h = [plt.Line2D([], [], ls="none", marker="o", ms=7, color=INK2),
          plt.Line2D([], [], color=INK2, lw=2.5, alpha=0.45),
          plt.Line2D([], [], ls="none", marker="D", ms=6, mfc="white", mec=INK)]
-    ax.legend(h, ["Optimal (baseline)", "Bootstrap 90% interval", "Actual mix, Dec 2025"], loc="upper center",
+    ax.legend(h, ["Optimal (baseline)", "Bootstrap 90% interval", "Observed mix, Dec 2025"], loc="upper center",
               bbox_to_anchor=(0.5, -0.28), ncol=3, fontsize=7.5)
     save(fig, "strategic_allocation")
 
@@ -161,7 +161,7 @@ def main():
     x = np.linspace(0, max(p["volatility"] for p in pts) * 100, 50)
     ax.plot(x, RF * 100 + b["sharpe"] * x, color=INK2, lw=0.9, ls="--", zorder=2, label=f"Line from Rf = {RF*100:.1f}%")
     ax.scatter(b["volatility"] * 100, b["return"] * 100, marker="*", s=180, color=INK, edgecolor="white", lw=0.8,
-               zorder=5, label=f"Max-Sharpe (growth SR = {b['sharpe']:.2f})")
+               zorder=5, label=f"Max-ratio (ratio = {b['sharpe']:.2f})")
     for a in A:
         ax.scatter(sig[a] * 100, mu[a] * 100, s=55, color=COLOR[a], edgecolor="white", lw=1.5, zorder=4)
         below = a == "Immobilière"  # keep the label off the Monte Carlo cloud and the Rf line

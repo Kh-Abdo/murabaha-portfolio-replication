@@ -1,0 +1,13 @@
+\begin{tabular}{lccccccl}
+\toprule
+\textbf{Monthly log growth} & ADF & $p$ & Lags & KPSS & $p$ & Lags & Reading at 5\% \\
+\midrule
+Real estate, clipped & -1.36 & 0.600 & 12 & 1.046 & $\leq 0.01$ & 4 & non-stationary \\
+Real estate, unclipped & -1.36 & 0.600 & 12 & 1.046 & $\leq 0.01$ & 4 & non-stationary \\
+Automobile, clipped & -3.66 & 0.005 & 4 & 0.449 & 0.056 & 4 & stationary \\
+Automobile, unclipped & -3.82 & 0.003 & 4 & 0.455 & 0.054 & 4 & stationary \\
+Equipment + raw mat., clipped & -3.77 & 0.003 & 1 & 1.056 & $\leq 0.01$ & 4 & tests conflict \\
+Equipment + raw mat., unclipped & -4.01 & 0.001 & 2 & 0.887 & $\leq 0.01$ & 3 & tests conflict \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\footnotesize Both tests include a constant. ADF: null hypothesis of a unit root, lags chosen by AIC. KPSS: null hypothesis of level stationarity, automatic bandwidth; its $p$-values are tabulated between 0.01 and 0.10. 77 monthly observations.}

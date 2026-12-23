@@ -12,6 +12,7 @@ STEPS = [
     ["pipeline.py", "--data", "../data/data_corrected.xlsx", "--merge-raw", "--drop-first-zero", "--tag", "d6_baseline"],
     ["pipeline.py", "--data", "../data/data_corrected.xlsx", "--drop-first-zero", "--tag", "d6_separate"],
     ["robustness.py"],
+    ["extra_analyses.py"],
     ["ap4_tables.py"],
     ["make_figures.py"],
     ["make_tex_tables.py"],

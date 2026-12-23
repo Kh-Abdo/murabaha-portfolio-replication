@@ -32,6 +32,7 @@ Bayes-Stein mean + Ledoit-Wolf cov     RE  49.84  Auto  17.25  Eq  32.91 | E[R] 
 max-Sharpe (baseline)                  RE  62.32  Auto  10.06  Eq  27.63 | E[R]  36.39  vol  5.22  SR  6.104
 minimum variance                       RE  70.00  Auto  20.33  Eq   9.67 | E[R]  28.98  vol  4.53  SR  5.409
 equal weight                           RE  33.33  Auto  33.33  Eq  33.33 | E[R]  38.28  vol  5.79  SR  5.840
+real estate only                       RE 100.00  Auto   0.00  Eq   0.00 | E[R]  25.44  vol  4.46  SR  4.693
 risk parity (ERC, bounded)             RE  48.01  Auto  30.74  Eq  21.25 | E[R]  33.46  vol  5.04  SR  5.745
 risk parity (ERC, unbounded)           RE  48.01  Auto  30.74  Eq  21.25 | E[R]  33.46  vol  5.04  SR  5.745
 actual book Dec 2025                   RE  78.59  Auto   6.15  Eq  15.26 | E[R]  31.47  vol  4.60  SR  5.866
@@ -132,19 +133,21 @@ cap 1.00 floor 0.05  RE  62.32  Auto  10.06  Eq  27.63 | E[R]  36.39  vol  5.22 
 
 == out_of_sample 2022-08-01..2025-12-01 (41 months)
 -- expanding
-max-Sharpe               avgW {'Immobilière': 0.6463, 'Automobile': 0.0314, 'Equipement': 0.3223}  clipped R  26.77 vol  3.07 SR  7.244 | unclipped R  27.19 vol  3.40 SR  6.677 | turnover/yr 0.163 | SR@50bp 7.222
-max-Sharpe LW+BS         avgW {'Immobilière': 0.4371, 'Automobile': 0.1319, 'Equipement': 0.431}  clipped R  30.16 vol  3.94 SR  6.515 | unclipped R  30.69 vol  4.33 SR  6.044 | turnover/yr 0.264 | SR@50bp 6.488
-minimum variance         avgW {'Immobilière': 0.7, 'Automobile': 0.1562, 'Equipement': 0.1438}  clipped R  22.04 vol  1.72 SR 10.203 | unclipped R  22.21 vol  1.82 SR  9.748 | turnover/yr 0.139 | SR@50bp 10.155
-risk parity (bounded)    avgW {'Immobilière': 0.4827, 'Automobile': 0.2828, 'Equipement': 0.2344}  clipped R  24.41 vol  2.39 SR  8.316 | unclipped R  24.73 vol  2.66 SR  7.615 | turnover/yr 0.131 | SR@50bp 8.284
-equal weight             avgW {'Immobilière': 0.3333, 'Automobile': 0.3333, 'Equipement': 0.3333}  clipped R  27.10 vol  3.14 SR  7.192 | unclipped R  27.57 vol  3.58 SR  6.452 | turnover/yr 0.161 | SR@50bp 7.167
-actual book              avgW {'Immobilière': 0.8333, 'Automobile': 0.0577, 'Equipement': 0.109}  clipped R  20.00 vol  1.62 SR  9.594 | unclipped R  20.17 vol  1.74 SR  9.008 | turnover/yr 0.003 | SR@50bp 9.593
+max-Sharpe               avgW {'Immobilière': 0.6463, 'Automobile': 0.0314, 'Equipement': 0.3223}  clipped R  26.77 vol  3.07 SR  7.244 | unclipped R  27.19 vol  3.40 SR  6.677 | turnover/yr 0.163 | SR@50bp 7.222 | maxDD 0.00% (unclipped 0.00%)
+max-Sharpe LW+BS         avgW {'Immobilière': 0.4371, 'Automobile': 0.1319, 'Equipement': 0.431}  clipped R  30.16 vol  3.94 SR  6.515 | unclipped R  30.69 vol  4.33 SR  6.044 | turnover/yr 0.264 | SR@50bp 6.488 | maxDD 0.00% (unclipped 0.00%)
+minimum variance         avgW {'Immobilière': 0.7, 'Automobile': 0.1562, 'Equipement': 0.1438}  clipped R  22.04 vol  1.72 SR 10.203 | unclipped R  22.21 vol  1.82 SR  9.748 | turnover/yr 0.139 | SR@50bp 10.155 | maxDD 0.00% (unclipped 0.00%)
+risk parity (bounded)    avgW {'Immobilière': 0.4827, 'Automobile': 0.2828, 'Equipement': 0.2344}  clipped R  24.41 vol  2.39 SR  8.316 | unclipped R  24.73 vol  2.66 SR  7.615 | turnover/yr 0.131 | SR@50bp 8.284 | maxDD 0.00% (unclipped 0.00%)
+equal weight             avgW {'Immobilière': 0.3333, 'Automobile': 0.3333, 'Equipement': 0.3333}  clipped R  27.10 vol  3.14 SR  7.192 | unclipped R  27.57 vol  3.58 SR  6.452 | turnover/yr 0.161 | SR@50bp 7.167 | maxDD 0.00% (unclipped 0.00%)
+real estate only         avgW {'Immobilière': 1.0, 'Automobile': 0.0, 'Equipement': 0.0}  clipped R  17.11 vol  1.41 SR  8.949 | unclipped R  17.11 vol  1.41 SR  8.949 | turnover/yr 0.000 | SR@50bp 8.949 | maxDD 0.00% (unclipped 0.00%)
+actual book              avgW {'Immobilière': 0.8333, 'Automobile': 0.0577, 'Equipement': 0.109}  clipped R  20.00 vol  1.62 SR  9.594 | unclipped R  20.17 vol  1.74 SR  9.008 | turnover/yr 0.003 | SR@50bp 9.593 | maxDD 0.00% (unclipped 0.00%)
 -- rolling
-max-Sharpe               avgW {'Immobilière': 0.6083, 'Automobile': 0.1297, 'Equipement': 0.262}  clipped R  26.22 vol  2.84 SR  7.638 | unclipped R  26.48 vol  2.98 SR  7.383 | turnover/yr 0.797 | SR@50bp 7.412
-max-Sharpe LW+BS         avgW {'Immobilière': 0.4453, 'Automobile': 0.1991, 'Equipement': 0.3556}  clipped R  29.03 vol  3.62 SR  6.771 | unclipped R  29.44 vol  3.90 SR  6.402 | turnover/yr 0.829 | SR@50bp 6.609
-minimum variance         avgW {'Immobilière': 0.6678, 'Automobile': 0.233, 'Equipement': 0.0992}  clipped R  20.37 vol  2.02 SR  7.865 | unclipped R  20.55 vol  2.13 SR  7.536 | turnover/yr 0.523 | SR@50bp 7.670
-risk parity (bounded)    avgW {'Immobilière': 0.5224, 'Automobile': 0.2993, 'Equipement': 0.1783}  clipped R  22.50 vol  2.16 SR  8.324 | unclipped R  22.75 vol  2.33 SR  7.838 | turnover/yr 0.477 | SR@50bp 8.138
-equal weight             avgW {'Immobilière': 0.3333, 'Automobile': 0.3333, 'Equipement': 0.3333}  clipped R  27.10 vol  3.14 SR  7.192 | unclipped R  27.57 vol  3.58 SR  6.452 | turnover/yr 0.161 | SR@50bp 7.167
-actual book              avgW {'Immobilière': 0.8333, 'Automobile': 0.0577, 'Equipement': 0.109}  clipped R  20.00 vol  1.62 SR  9.594 | unclipped R  20.17 vol  1.74 SR  9.008 | turnover/yr 0.003 | SR@50bp 9.593
+max-Sharpe               avgW {'Immobilière': 0.6083, 'Automobile': 0.1297, 'Equipement': 0.262}  clipped R  26.22 vol  2.84 SR  7.638 | unclipped R  26.48 vol  2.98 SR  7.383 | turnover/yr 0.797 | SR@50bp 7.412 | maxDD 0.00% (unclipped 0.00%)
+max-Sharpe LW+BS         avgW {'Immobilière': 0.4453, 'Automobile': 0.1991, 'Equipement': 0.3556}  clipped R  29.03 vol  3.62 SR  6.771 | unclipped R  29.44 vol  3.90 SR  6.402 | turnover/yr 0.829 | SR@50bp 6.609 | maxDD 0.00% (unclipped 0.00%)
+minimum variance         avgW {'Immobilière': 0.6678, 'Automobile': 0.233, 'Equipement': 0.0992}  clipped R  20.37 vol  2.02 SR  7.865 | unclipped R  20.55 vol  2.13 SR  7.536 | turnover/yr 0.523 | SR@50bp 7.670 | maxDD 0.00% (unclipped 0.00%)
+risk parity (bounded)    avgW {'Immobilière': 0.5224, 'Automobile': 0.2993, 'Equipement': 0.1783}  clipped R  22.50 vol  2.16 SR  8.324 | unclipped R  22.75 vol  2.33 SR  7.838 | turnover/yr 0.477 | SR@50bp 8.138 | maxDD 0.00% (unclipped 0.00%)
+equal weight             avgW {'Immobilière': 0.3333, 'Automobile': 0.3333, 'Equipement': 0.3333}  clipped R  27.10 vol  3.14 SR  7.192 | unclipped R  27.57 vol  3.58 SR  6.452 | turnover/yr 0.161 | SR@50bp 7.167 | maxDD 0.00% (unclipped 0.00%)
+real estate only         avgW {'Immobilière': 1.0, 'Automobile': 0.0, 'Equipement': 0.0}  clipped R  17.11 vol  1.41 SR  8.949 | unclipped R  17.11 vol  1.41 SR  8.949 | turnover/yr 0.000 | SR@50bp 8.949 | maxDD 0.00% (unclipped 0.00%)
+actual book              avgW {'Immobilière': 0.8333, 'Automobile': 0.0577, 'Equipement': 0.109}  clipped R  20.00 vol  1.62 SR  9.594 | unclipped R  20.17 vol  1.74 SR  9.008 | turnover/yr 0.003 | SR@50bp 9.593 | maxDD 0.00% (unclipped 0.00%)
 
 == time_variation
 {

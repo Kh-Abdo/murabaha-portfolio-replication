@@ -81,6 +81,7 @@ Settings: `{"assets": ["Immobilière", "Automobile", "Equipement"], "rf_base": 0
 | max-Sharpe (baseline) | 62.32 | 10.06 | 27.63 | 36.39 | 5.22 | 6.104 |
 | minimum variance | 70.00 | 20.33 | 9.67 | 28.98 | 4.53 | 5.409 |
 | equal weight | 33.33 | 33.33 | 33.33 | 38.28 | 5.79 | 5.840 |
+| real estate only | 100.00 | 0.00 | 0.00 | 25.44 | 4.46 | 4.693 |
 | risk parity (ERC, bounded) | 48.01 | 30.74 | 21.25 | 33.46 | 5.04 | 5.745 |
 | risk parity (ERC, unbounded) | 48.01 | 30.74 | 21.25 | 33.46 | 5.04 | 5.745 |
 | actual book Dec 2025 | 78.59 | 6.15 | 15.26 | 31.47 | 4.60 | 5.866 |
@@ -125,6 +126,7 @@ Resampled mean weights: {'Immobilière': 0.5896, 'Automobile': 0.1347, 'Equipeme
 | minimum variance | 70.0 / 15.6 / 14.4 | 22.04 | 1.72 | 10.203 | 9.748 | 0.139 | 10.155 |
 | risk parity (bounded) | 48.3 / 28.3 / 23.4 | 24.41 | 2.39 | 8.316 | 7.615 | 0.131 | 8.284 |
 | equal weight | 33.3 / 33.3 / 33.3 | 27.10 | 3.14 | 7.192 | 6.452 | 0.161 | 7.167 |
+| real estate only | 100.0 / 0.0 / 0.0 | 17.11 | 1.41 | 8.949 | 8.949 | 0.000 | 8.949 |
 | actual book | 83.3 / 5.8 / 10.9 | 20.00 | 1.62 | 9.594 | 9.008 | 0.003 | 9.593 |
 
 ### rolling window
@@ -136,6 +138,7 @@ Resampled mean weights: {'Immobilière': 0.5896, 'Automobile': 0.1347, 'Equipeme
 | minimum variance | 66.8 / 23.3 / 9.9 | 20.37 | 2.02 | 7.865 | 7.536 | 0.523 | 7.670 |
 | risk parity (bounded) | 52.2 / 29.9 / 17.8 | 22.50 | 2.16 | 8.324 | 7.838 | 0.477 | 8.138 |
 | equal weight | 33.3 / 33.3 / 33.3 | 27.10 | 3.14 | 7.192 | 6.452 | 0.161 | 7.167 |
+| real estate only | 100.0 / 0.0 / 0.0 | 17.11 | 1.41 | 8.949 | 8.949 | 0.000 | 8.949 |
 | actual book | 83.3 / 5.8 / 10.9 | 20.00 | 1.62 | 9.594 | 9.008 | 0.003 | 9.593 |
 
 ## Time variation

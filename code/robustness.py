@@ -143,6 +143,12 @@ def bayes_stein_mu(r):
     return (1 - phi) * mu * 12 + phi * mu0 * 12, float(phi)
 
 
+def max_drawdown(r):
+    """Largest peak-to-trough fall of the index built from the simple monthly growth rates r (0 if it never falls)."""
+    path = np.r_[1.0, np.cumprod(1 + np.asarray(r))]
+    return float((path / np.maximum.accumulate(path) - 1).min())
+
+
 def describe(w):
     return {a: round(float(x), 4) for a, x in zip(ASSETS, w)}
 
@@ -264,6 +270,7 @@ def main():
     mv, _ = min_var(cov)
     last = merged[ASSETS].iloc[-1].values
     bench = {"max-Sharpe (baseline)": base_w, "minimum variance": mv, "equal weight": np.full(3, 1 / 3),
+             "real estate only": np.array([1.0, 0.0, 0.0]),  # breaks the 70% ceiling and the floors
              "risk parity (ERC, bounded)": erc_b, "risk parity (ERC, unbounded)": erc,
              "actual book Dec 2025": last / last.sum(),
              "actual book average": (merged[ASSETS].div(merged[ASSETS].sum(1), axis=0)).mean().values}
@@ -300,7 +307,7 @@ def main():
     simple_c = np.expm1(Rr.values)   # realised simple returns, clipped (model universe)
     simple_u = np.expm1(Ur.values)   # realised simple returns, unclipped
     strategies = ["max-Sharpe", "max-Sharpe LW+BS", "minimum variance", "risk parity (bounded)",
-                  "equal weight", "actual book"]
+                  "equal weight", "real estate only", "actual book"]
     oos = {}
     for scheme in ["expanding", "rolling"]:
         weights = {s: [] for s in strategies}
@@ -313,6 +320,7 @@ def main():
             weights["minimum variance"].append(min_var(c_t)[0])
             weights["risk parity (bounded)"].append(risk_parity(c_t)[1])
             weights["equal weight"].append(np.full(3, 1 / 3))
+            weights["real estate only"].append(np.array([1.0, 0.0, 0.0]))
             weights["actual book"].append(shares[t])  # shares at month t = start of return t+1 in Rr indexing
         res = {}
         for s in strategies:
@@ -320,6 +328,9 @@ def main():
             row = {"avg_weights": describe(Wt.mean(0))}
             for lab, sr in [("clipped", simple_c), ("unclipped", simple_u)]:
                 rp = (Wt * sr[OOS_START:T]).sum(1)
+                row[f"max_drawdown_{lab}"] = max_drawdown(rp)
+                row[f"months_negative_{lab}"] = int((rp < 0).sum())
+                row[f"min_month_{lab}"] = float(rp.min())
                 drift = Wt * (1 + sr[OOS_START:T]) / (1 + rp)[:, None]
                 turn = np.r_[0.0, np.abs(Wt[1:] - drift[:-1]).sum(1)]
                 for bp in COSTS_BP if lab == "clipped" else [0]:
@@ -331,7 +342,15 @@ def main():
             res[s] = row
         oos[scheme] = res
     first, lastd = Rr.index[OOS_START], Rr.index[T - 1]
-    out["out_of_sample"] = {"first_month": str(first.date()), "last_month": str(lastd.date()),
+    # Segment-level drawdown and the actual change of the observed mix over the evaluation period.
+    seg = {lab: {a: max_drawdown(sr[OOS_START:T, i]) for i, a in enumerate(ASSETS)}
+           for lab, sr in [("clipped", simple_c), ("unclipped", simple_u)]}
+    seg_full = {a: max_drawdown(simple_u[:, i]) for i, a in enumerate(ASSETS)}
+    mix = shares[OOS_START:T + 1]  # month-end mix, from the month before the first evaluation month to the last month
+    mix_change = {"re_share_start": float(mix[0, 0]), "re_share_end": float(mix[-1, 0]),
+                  "re_share_change_per_year": float((mix[-1, 0] - mix[0, 0]) * 12 / (len(mix) - 1))}
+    out["out_of_sample"] = {"segment_drawdown_evaluation": seg, "segment_drawdown_full_sample_unclipped": seg_full,
+                            "observed_mix_change": mix_change, "first_month": str(first.date()), "last_month": str(lastd.date()),
                             "n_months": T - OOS_START, "results": oos}
 
     # 10. Time variation: rolling correlations and split-sample optimum
@@ -383,7 +402,8 @@ def report(o):
             L.append(f"{s:<24} avgW {r['avg_weights']}  clipped R {c0['return']*100:6.2f} vol "
                      f"{c0['volatility']*100:5.2f} SR {c0['sharpe']:6.3f} | unclipped R {u0['return']*100:6.2f} vol "
                      f"{u0['volatility']*100:5.2f} SR {u0['sharpe']:6.3f} | turnover/yr {r['annual_turnover_clipped']:.3f}"
-                     f" | SR@50bp {r['clipped_50bp']['sharpe']:.3f}")
+                     f" | SR@50bp {r['clipped_50bp']['sharpe']:.3f} | maxDD {r['max_drawdown_clipped']*100:.2f}% "
+                     f"(unclipped {r['max_drawdown_unclipped']*100:.2f}%)")
     L.append("\n== time_variation\n" + json.dumps(o["time_variation"], indent=1, ensure_ascii=False))
     return "\n".join(L)
 

@@ -1,0 +1,194 @@
+{
+  "baseline": {
+    "weights": {
+      "Immobilière": 0.6231773933234245,
+      "Automobile": 0.10055363532615508,
+      "Equipement": 0.27626897135042033
+    },
+    "return": 0.3638574452371996,
+    "volatility": 0.0522365282656108,
+    "sharpe": 6.104108673070354,
+    "binding": []
+  },
+  "raw_materials_excluded": {
+    "weights": {
+      "Immobilière": 0.6069769132359074,
+      "Automobile": 0.07698200065476318,
+      "Equipement": 0.3160410861093294
+    },
+    "return": 0.39778992750325826,
+    "volatility": 0.05391429797063323,
+    "sharpe": 6.543531878972451,
+    "binding": [],
+    "n_obs": 76,
+    "mu": {
+      "Immobilière": 0.25501894229315736,
+      "Automobile": 0.23733757158570362,
+      "Equipement": 0.71107398967905
+    },
+    "vol": {
+      "Immobilière": 0.04487480907108515,
+      "Automobile": 0.08102530330058437,
+      "Equipement": 0.12260541972239823
+    },
+    "dropped_month": "2024-09-01",
+    "dropped_log_growth": {
+      "Immobilière": 0.01704091681440363,
+      "Automobile": 0.018765940033094345,
+      "Equipement": -0.7886235948032441
+    },
+    "n_after_reclassification": 15
+  },
+  "stationarity": {
+    "clipped": {
+      "Immobilière": {
+        "adf_stat": -1.3637180957042037,
+        "adf_p": 0.5995412963757933,
+        "adf_lags": 12,
+        "kpss_stat": 1.0455344655344232,
+        "kpss_p": 0.01,
+        "kpss_lags": 4,
+        "adf_rejects_unit_root_5pct": false,
+        "kpss_rejects_stationarity_5pct": true
+      },
+      "Automobile": {
+        "adf_stat": -3.662930553877572,
+        "adf_p": 0.004665834977982639,
+        "adf_lags": 4,
+        "kpss_stat": 0.44928396519867464,
+        "kpss_p": 0.05591208396608852,
+        "kpss_lags": 4,
+        "adf_rejects_unit_root_5pct": true,
+        "kpss_rejects_stationarity_5pct": false
+      },
+      "Equipement": {
+        "adf_stat": -3.7687608603797194,
+        "adf_p": 0.0032436004567045185,
+        "adf_lags": 1,
+        "kpss_stat": 1.0559530326374411,
+        "kpss_p": 0.01,
+        "kpss_lags": 4,
+        "adf_rejects_unit_root_5pct": true,
+        "kpss_rejects_stationarity_5pct": true
+      }
+    },
+    "unclipped": {
+      "Immobilière": {
+        "adf_stat": -1.3637180957042037,
+        "adf_p": 0.5995412963757933,
+        "adf_lags": 12,
+        "kpss_stat": 1.0455344655344232,
+        "kpss_p": 0.01,
+        "kpss_lags": 4,
+        "adf_rejects_unit_root_5pct": false,
+        "kpss_rejects_stationarity_5pct": true
+      },
+      "Automobile": {
+        "adf_stat": -3.820179838929086,
+        "adf_p": 0.002707467219851209,
+        "adf_lags": 4,
+        "kpss_stat": 0.45483318219379376,
+        "kpss_p": 0.053520180088882006,
+        "kpss_lags": 4,
+        "adf_rejects_unit_root_5pct": true,
+        "kpss_rejects_stationarity_5pct": false
+      },
+      "Equipement": {
+        "adf_stat": -4.013685725065661,
+        "adf_p": 0.001340520060822537,
+        "adf_lags": 2,
+        "kpss_stat": 0.8867666319964403,
+        "kpss_p": 0.01,
+        "kpss_lags": 3,
+        "adf_rejects_unit_root_5pct": true,
+        "kpss_rejects_stationarity_5pct": true
+      }
+    }
+  },
+  "stress": {
+    "baseline": {
+      "weights": {
+        "Immobilière": 0.6231773933234245,
+        "Automobile": 0.10055363532615508,
+        "Equipement": 0.27626897135042033
+      },
+      "return": 0.3638574452371996,
+      "volatility": 0.0522365282656108,
+      "sharpe": 6.104108673070354,
+      "binding": [],
+      "ratio_baseline_weights": 6.104108673070354,
+      "min_eigenvalue": 0.0013047788859315826
+    },
+    "equipment growth -25%": {
+      "weights": {
+        "Immobilière": 0.7,
+        "Automobile": 0.10268229861072922,
+        "Equipement": 0.19731770138927082
+      },
+      "return": 0.2996290598084923,
+      "volatility": 0.047735257585584175,
+      "sharpe": 5.334192642659775,
+      "binding": [
+        "Immobilière@cap"
+      ],
+      "ratio_baseline_weights": 5.235487369877942,
+      "min_eigenvalue": 0.0013047788859315826
+    },
+    "equipment growth -50%": {
+      "weights": {
+        "Immobilière": 0.7,
+        "Automobile": 0.1646436224225559,
+        "Equipement": 0.13535637757744415
+      },
+      "return": 0.26156528213723745,
+      "volatility": 0.0456351560211305,
+      "sharpe": 4.745579965519587,
+      "binding": [
+        "Immobilière@cap"
+      ],
+      "ratio_baseline_weights": 4.36686606668553,
+      "min_eigenvalue": 0.0013047788859315826
+    },
+    "all volatilities x1.5": {
+      "weights": {
+        "Immobilière": 0.6231774033341075,
+        "Automobile": 0.10055363702196254,
+        "Equipement": 0.27626895964393
+      },
+      "return": 0.3638574404951707,
+      "volatility": 0.07835479123312841,
+      "sharpe": 4.0694057820469025,
+      "binding": [],
+      "ratio_baseline_weights": 4.069405782046903,
+      "min_eigenvalue": 0.0029357524933460596
+    },
+    "all correlations 0.8": {
+      "weights": {
+        "Immobilière": 0.6407257625286419,
+        "Automobile": 0.02,
+        "Equipement": 0.339274237471394
+      },
+      "return": 0.39060674157923425,
+      "volatility": 0.06920166371503408,
+      "sharpe": 4.994197003736936,
+      "binding": [
+        "Automobile@floor"
+      ],
+      "ratio_baseline_weights": 4.800617314877867,
+      "min_eigenvalue": 0.0005251828580415306
+    },
+    "real-estate growth -25%": {
+      "weights": {
+        "Immobilière": 0.32156476318585986,
+        "Automobile": 0.2657235576439557,
+        "Equipement": 0.4127116791701843
+      },
+      "return": 0.39550099031725017,
+      "volatility": 0.0631244576445234,
+      "sharpe": 5.5525386418533325,
+      "binding": [],
+      "ratio_baseline_weights": 5.34547715797282,
+      "min_eigenvalue": 0.0013047788859315826
+    }
+  }
+}

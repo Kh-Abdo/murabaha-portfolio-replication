@@ -1,13 +1,14 @@
-\begin{tabular}{llcccccc}
+\begin{tabular}{llccccccc}
 \toprule
-\textbf{Strategy} & Avg.\ weights (\%) & Growth & Vol. & Ratio & Ratio$^{u}$ & Turnover & Ratio$_{50}$ \\
+\textbf{Strategy} & Avg.\ weights (\%) & Growth & Vol. & Ratio & Ratio$^{u}$ & Turnover & Ratio$_{50}$ & Max DD \\
 \midrule
-Max-ratio (baseline) & 64.6 / 3.1 / 32.2 & 26.77 & 3.07 & 7.24 & 6.68 & 0.163 & 7.22 \\
-Max-ratio, shrinkage & 43.7 / 13.2 / 43.1 & 30.16 & 3.94 & 6.52 & 6.04 & 0.264 & 6.49 \\
-Minimum variance & 70.0 / 15.6 / 14.4 & 22.04 & 1.72 & 10.20 & 9.75 & 0.139 & 10.16 \\
-Risk parity & 48.3 / 28.3 / 23.4 & 24.41 & 2.39 & 8.32 & 7.61 & 0.131 & 8.28 \\
-Equal weight & 33.3 / 33.3 / 33.3 & 27.10 & 3.14 & 7.19 & 6.45 & 0.161 & 7.17 \\
-Observed sector mix & 83.3 / 5.8 / 10.9 & 20.00 & 1.62 & 9.59 & 9.01 & 0.003 & 9.59 \\
+Max-ratio (baseline) & 64.6 / 3.1 / 32.2 & 26.77 & 3.07 & 7.24 & 6.68 & 0.163 & 7.22 & 0.00 \\
+Max-ratio, shrinkage & 43.7 / 13.2 / 43.1 & 30.16 & 3.94 & 6.52 & 6.04 & 0.264 & 6.49 & 0.00 \\
+Minimum variance & 70.0 / 15.6 / 14.4 & 22.04 & 1.72 & 10.20 & 9.75 & 0.139 & 10.16 & 0.00 \\
+Risk parity & 48.3 / 28.3 / 23.4 & 24.41 & 2.39 & 8.32 & 7.61 & 0.131 & 8.28 & 0.00 \\
+Equal weight & 33.3 / 33.3 / 33.3 & 27.10 & 3.14 & 7.19 & 6.45 & 0.161 & 7.17 & 0.00 \\
+Real estate only$^{r}$ & 100.0 / 0.0 / 0.0 & 17.11 & 1.41 & 8.95 & 8.95 & 0.000 & 8.95 & 0.00 \\
+Observed sector mix$^{c}$ & 83.3 / 5.8 / 10.9 & 20.00 & 1.62 & 9.59 & 9.01 & 0.003 & 9.59 & 0.00 \\
 \bottomrule
 \end{tabular}
-\par\smallskip\parbox{\linewidth}{\footnotesize Expanding estimation window (from the first 36 returns), monthly re-optimization, evaluation 2022-08 to 2025-12 (41 months). Growth and volatility: annualized realized balance growth of the allocation (\%), using clipped segment growth; Ratio$^{u}$ uses unclipped growth. Turnover: average annual one-way turnover after drift. Ratio$_{50}$: ratio net of a 50\,bp cost per unit of turnover. All ratios use $R_f = 4.5\%$.}
+\par\smallskip\parbox{\linewidth}{\footnotesize Expanding estimation window (from the first 36 returns), monthly re-optimization, evaluation 2022-08 to 2025-12 (41 months). Growth and volatility: annualized realized balance growth of the allocation (\%), using clipped segment growth; Ratio$^{u}$ uses unclipped growth. Turnover: average annual sum of absolute weight changes after drift; it is close to zero for the observed mix by construction, because its weights are the drifted weights. Ratio$_{50}$: ratio net of a 50\,bp cost per unit of turnover. Max DD: maximum drawdown (\%) of the index built from realized monthly balance growth; it is the same with unclipped growth. $^{r}$Breaks the 70\% ceiling and the 2\% floors. $^{c}$Breaks the 70\% ceiling. All ratios use $R_f = 4.5\%$.}

@@ -692,6 +692,16 @@
       "volatility": 0.0578509004412424,
       "sharpe": 5.839684876077581
     },
+    "real estate only": {
+      "weights": {
+        "Immobilière": 1.0,
+        "Automobile": 0.0,
+        "Equipement": 0.0
+      },
+      "return": 0.254362735273413,
+      "volatility": 0.044609582650942954,
+      "sharpe": 4.693223357672178
+    },
     "risk parity (ERC, bounded)": {
       "weights": {
         "Immobilière": 0.4801175299281576,
@@ -1149,6 +1159,28 @@
     "mc_share_within_10bp_of_frontier": 0.5012665772612129
   },
   "out_of_sample": {
+    "segment_drawdown_evaluation": {
+      "clipped": {
+        "Immobilière": 0.0,
+        "Automobile": -0.04125675747279023,
+        "Equipement": 0.0
+      },
+      "unclipped": {
+        "Immobilière": 0.0,
+        "Automobile": -0.04125675747279023,
+        "Equipement": 0.0
+      }
+    },
+    "segment_drawdown_full_sample_unclipped": {
+      "Immobilière": -0.001160477765420942,
+      "Automobile": -0.04125675747279012,
+      "Equipement": -0.0575958695633213
+    },
+    "observed_mix_change": {
+      "re_share_start": 0.8709357738864324,
+      "re_share_end": 0.7859074184286841,
+      "re_share_change_per_year": -0.024886347938853172
+    },
     "first_month": "2022-08-01",
     "last_month": "2025-12-01",
     "n_months": 41,
@@ -1160,6 +1192,9 @@
             "Automobile": 0.0314,
             "Equipement": 0.3223
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.007519738283955886,
           "clipped_0bp": {
             "return": 0.2677280873339759,
             "volatility": 0.030747227897493342,
@@ -1181,6 +1216,9 @@
             "sharpe": 7.222378717992787
           },
           "annual_turnover_clipped": 0.16298436796944116,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.007519738283955886,
           "unclipped_0bp": {
             "return": 0.27187188172774246,
             "volatility": 0.033977419760545406,
@@ -1194,6 +1232,9 @@
             "Automobile": 0.1319,
             "Equipement": 0.431
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.003048314181095112,
           "clipped_0bp": {
             "return": 0.30158227254311454,
             "volatility": 0.039381886029957715,
@@ -1215,6 +1256,9 @@
             "sharpe": 6.487845370543618
           },
           "annual_turnover_clipped": 0.2638678927541601,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.003048314181095112,
           "unclipped_0bp": {
             "return": 0.3068693113061313,
             "volatility": 0.043326950414323454,
@@ -1228,6 +1272,9 @@
             "Automobile": 0.1562,
             "Equipement": 0.1438
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.007271757579884935,
           "clipped_0bp": {
             "return": 0.2204251027173883,
             "volatility": 0.017194187566313426,
@@ -1249,6 +1296,9 @@
             "sharpe": 10.155208862657682
           },
           "annual_turnover_clipped": 0.1390794426561488,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.007271757579884935,
           "unclipped_0bp": {
             "return": 0.2220762154941902,
             "volatility": 0.018165506174414585,
@@ -1262,6 +1312,9 @@
             "Automobile": 0.2828,
             "Equipement": 0.2344
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.004290066609966964,
           "clipped_0bp": {
             "return": 0.24413973974416286,
             "volatility": 0.023945523464107797,
@@ -1283,6 +1336,9 @@
             "sharpe": 8.283701660139688
           },
           "annual_turnover_clipped": 0.13086669348670493,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.004290066609966964,
           "unclipped_0bp": {
             "return": 0.2472688148807931,
             "volatility": 0.026563197048953643,
@@ -1296,6 +1352,9 @@
             "Automobile": 0.3333,
             "Equipement": 0.3333
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.0021007990351413395,
           "clipped_0bp": {
             "return": 0.2710240516761861,
             "volatility": 0.03142792213352469,
@@ -1317,6 +1376,9 @@
             "sharpe": 7.166535669546617
           },
           "annual_turnover_clipped": 0.1613860007345892,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.0021007990351413395,
           "unclipped_0bp": {
             "return": 0.2757114750689676,
             "volatility": 0.03575860023611379,
@@ -1324,12 +1386,55 @@
           },
           "annual_turnover_unclipped": 0.1672736926192212
         },
+        "real estate only": {
+          "avg_weights": {
+            "Immobilière": 1.0,
+            "Automobile": 0.0,
+            "Equipement": 0.0
+          },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.00651675871612878,
+          "clipped_0bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_10bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_25bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_50bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "annual_turnover_clipped": 0.0,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.00651675871612878,
+          "unclipped_0bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "annual_turnover_unclipped": 0.0
+        },
         "actual book": {
           "avg_weights": {
             "Immobilière": 0.8333,
             "Automobile": 0.0577,
             "Equipement": 0.109
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.009422705032566168,
           "clipped_0bp": {
             "return": 0.20003832826391588,
             "volatility": 0.016160199095284388,
@@ -1351,6 +1456,9 @@
             "sharpe": 9.592985112331316
           },
           "annual_turnover_clipped": 0.002860919195171471,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.009422705032566168,
           "unclipped_0bp": {
             "return": 0.20170210361717777,
             "volatility": 0.017396477551688144,
@@ -1366,6 +1474,9 @@
             "Automobile": 0.1297,
             "Equipement": 0.262
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.007503550535526207,
           "clipped_0bp": {
             "return": 0.2622085504041738,
             "volatility": 0.028437900285496538,
@@ -1387,6 +1498,9 @@
             "sharpe": 7.411740035243964
           },
           "annual_turnover_clipped": 0.7970727842585805,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.007503550535526207,
           "unclipped_0bp": {
             "return": 0.2647613221963893,
             "volatility": 0.029764935204594997,
@@ -1400,6 +1514,9 @@
             "Automobile": 0.1991,
             "Equipement": 0.3556
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.003123789386439621,
           "clipped_0bp": {
             "return": 0.2902712247655036,
             "volatility": 0.03622433544203949,
@@ -1421,6 +1538,9 @@
             "sharpe": 6.609159047538726
           },
           "annual_turnover_clipped": 0.828654420181307,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.003123789386439621,
           "unclipped_0bp": {
             "return": 0.29444966495011915,
             "volatility": 0.038962920208020974,
@@ -1434,6 +1554,9 @@
             "Automobile": 0.233,
             "Equipement": 0.0992
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.0043246951577305985,
           "clipped_0bp": {
             "return": 0.20366180452298982,
             "volatility": 0.020173696161926026,
@@ -1455,6 +1578,9 @@
             "sharpe": 7.670436030007387
           },
           "annual_turnover_clipped": 0.5227311279141886,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.0043246951577305985,
           "unclipped_0bp": {
             "return": 0.20547299304231972,
             "volatility": 0.021294981365730176,
@@ -1468,6 +1594,9 @@
             "Automobile": 0.2993,
             "Equipement": 0.1783
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.0038193651978575137,
           "clipped_0bp": {
             "return": 0.22503742708424423,
             "volatility": 0.021627657801530902,
@@ -1489,6 +1618,9 @@
             "sharpe": 8.137532835696087
           },
           "annual_turnover_clipped": 0.4766236937254949,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.0038193651978575137,
           "unclipped_0bp": {
             "return": 0.22753233711937473,
             "volatility": 0.02328699296106703,
@@ -1502,6 +1634,9 @@
             "Automobile": 0.3333,
             "Equipement": 0.3333
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.0021007990351413395,
           "clipped_0bp": {
             "return": 0.2710240516761861,
             "volatility": 0.03142792213352469,
@@ -1523,6 +1658,9 @@
             "sharpe": 7.166535669546617
           },
           "annual_turnover_clipped": 0.1613860007345892,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.0021007990351413395,
           "unclipped_0bp": {
             "return": 0.2757114750689676,
             "volatility": 0.03575860023611379,
@@ -1530,12 +1668,55 @@
           },
           "annual_turnover_unclipped": 0.1672736926192212
         },
+        "real estate only": {
+          "avg_weights": {
+            "Immobilière": 1.0,
+            "Automobile": 0.0,
+            "Equipement": 0.0
+          },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.00651675871612878,
+          "clipped_0bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_10bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_25bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "clipped_50bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "annual_turnover_clipped": 0.0,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.00651675871612878,
+          "unclipped_0bp": {
+            "return": 0.17111912403329652,
+            "volatility": 0.014093769618241046,
+            "sharpe": 8.948572841013746
+          },
+          "annual_turnover_unclipped": 0.0
+        },
         "actual book": {
           "avg_weights": {
             "Immobilière": 0.8333,
             "Automobile": 0.0577,
             "Equipement": 0.109
           },
+          "max_drawdown_clipped": 0.0,
+          "months_negative_clipped": 0,
+          "min_month_clipped": 0.009422705032566168,
           "clipped_0bp": {
             "return": 0.20003832826391588,
             "volatility": 0.016160199095284388,
@@ -1557,6 +1738,9 @@
             "sharpe": 9.592985112331316
           },
           "annual_turnover_clipped": 0.002860919195171471,
+          "max_drawdown_unclipped": 0.0,
+          "months_negative_unclipped": 0,
+          "min_month_unclipped": 0.009422705032566168,
           "unclipped_0bp": {
             "return": 0.20170210361717777,
             "volatility": 0.017396477551688144,
